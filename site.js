@@ -1,0 +1,154 @@
+{
+/* Contact details used by the form and project pages. The same details are also written in index.html. */
+const CONTACT = { email: 'avoradesigning@gmail.com', whatsapp: '201011592035' };
+const wa = t => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(t)}`;
+
+const $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)];
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const src = n => 'assets/' + n + '.jpg';
+
+/* Projects. First image is the cover; r is the cover's width divided by its height; '*' marks a drawing on white. */
+const work = [
+{ id:'burgundy-residence', t:'Burgundy residence', k:'Interiors', r:1.5, d:'One deep burgundy runs from the kitchen wall to the television wall and into the bedroom, so three rooms read as a single home. Low, soft seating keeps the view open, and brass rings and arcs carry the light. In the bedroom, a lit planted wall grows behind the bed.',
+  f:[['Scope','Interior design'],['Spaces','Kitchen, living room, bedroom'],['Shown as','Visualisations']], g:['burgundy-kitchen','burgundy-living','burgundy-bedroom'] },
+{ id:'walnut-bedroom', t:'Walnut bedroom', k:'Interiors', r:.8, d:'Timber panels frame a slab of veined marble, and the swirl of the wood ceiling floats inside a glowing recess. Pendant globes replace bedside lamps and leave the tables clear.',
+  f:[['Scope','Interior design'],['Spaces','Main bedroom'],['Shown as','Visualisation']], g:['walnut-bedroom'] },
+{ id:'games-lounge', t:'Games lounge', k:'Interiors', r:2.6, d:'A structural column in the middle of the plan became the heart of the room: wrapped in oak, ringed with planting and lit from below. Billiards, table tennis, a coffee bar and a sitting area each get their own corner around it.',
+  f:[['Scope','Interior design'],['Spaces','Billiards, table tennis, coffee bar, lounge'],['Shown as','Visualisations']], g:['games-lounge','games-planter'] },
+{ id:'oasis-of-harmony', t:'Oasis of Harmony', k:'Architecture', r:1.5, d:'A retreat where musicians can record, rehearse, perform and rest. The plan opens like a hand towards the water, with studios in the fingers and shared space in the palm. Tree-like columns hold up one rolling timber roof, and a central courtyard pulls air through the building.',
+  f:[['Scope','Architecture, landscape'],['Place','Bahariya Oasis, Egypt'],['Design','Omar Ezzat El Shenawy'],['Stage','University concept']], g:['oasis-birdeye','oasis-hall','oasis-amphitheatre','oasis-climate*','oasis-layout*','oasis-plan*','oasis-section*','oasis-elevation*'] },
+{ id:'marble-washrooms', t:'Marble washrooms', k:'Interiors', r:.72, d:'White marble with gold veins meets near-black stone in bands that lead you from the door to the basins. Brass frames, vertical lights and a floating counter give a shared washroom the feel of a private one.',
+  f:[['Scope','Interior design'],['Spaces','Shared washrooms'],['Shown as','Visualisations']], g:['marble-basins','marble-corner'] },
+{ id:'twisting-towers', t:'Twisting towers', k:'Architecture', r:1, d:'Two towers turn as they rise. Each twist opens a planted terrace, so the green climbs the glass from street level to the crown.',
+  f:[['Scope','Architecture'],['Use','High-rise towers'],['Shown as','Concept visualisation']], g:['towers'] },
+{ id:'festival-hotel', t:'Festival hotel', k:'Architecture', r:1.75, d:'A performance hall and a hotel share one triangular plot. Guest rooms wrap a garden with a pool, a café and a second event area, and bright vertical fins bring the energy of a festival to the street front.',
+  f:[['Scope','Architecture'],['Includes','Hall, guest rooms, pool, gym, kids area'],['Levels','Ground and four floors'],['Stage','Concept drawings']], g:['festival-front','festival-elevation*','festival-plan*','festival-section*'] },
+{ id:'restaurant-drawings', t:'Restaurant shop drawings', k:'Technical', r:1.35, d:'The full technical set for a restaurant: floor plans, lighting and ceiling plans, drainage, and close-up sheets for kitchens and washrooms. Everything the site team needs before the first pipe goes in.',
+  f:[['Scope','Shop drawings, electrical and drainage'],['Set','16 sheets'],['Scales','1:200 down to 1:20'],['Year','2026']], g:['restaurant-ground*','restaurant-kitchen*','restaurant-washroom-electric*','restaurant-washroom-floor*','restaurant-washroom-section*'] },
+{ id:'biohelix-facade', t:'BioHelix facade', k:'Technical', r:1.4, d:'What if a building could breathe? BioHelix is a wall of folding fans shaped by a hedgehog’s back. In summer they open wide to shade the glass and push hot air away. In winter they turn inward and let the low sun in.',
+  f:[['Scope','Facade design, climate study'],['Place','Taba, Sinai'],['Design','Omar Ezzat El Shenawy'],['Stage','University research, 2025']], g:['biohelix-model','biohelix-front','biohelix-building','biohelix-paper','biohelix-study','biohelix-curve*','biohelix-elevation*'] },
+{ id:'shaded-bench', t:'Shaded bench', k:'Technical', r:1.4, d:'Seat, column and canopy made from one repeated plywood rib. The open ring lets people face each other in the shade, and every part can be cut on a CNC router and assembled on site.',
+  f:[['Scope','Parametric design, fabrication'],['Made of','225 ribs, 18 mm thick'],['Team','Omar Ezzat, Mohamed Khaled, Ahmed Sameh, Nour Ahmed Samir'],['Stage','University group project']], g:['bench-front','bench-back','bench-top','bench-parts*'] }
+];
+const pic = (n, alt, x = '') => { const d = n.endsWith('*'); return `<img src="${src(n.replace('*',''))}" alt="${alt}" class="${d ? 'draw' : ''}" ${x}>`; };
+
+$('wall').innerHTML = work.map((w, i) => `<button type="button" data-i="${i}" data-k="${w.k}" style="--r:${w.r}"><figure class="${w.g[0].endsWith('*') ? 'draw' : ''}">${pic(w.g[0], '', 'loading="lazy"')}</figure><h3>${w.t}</h3><small>${w.f[0][1]}</small></button>`).join('');
+all('#filter button').forEach(b => b.onclick = () => {
+  all('#filter button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  all('#wall button').forEach(x => x.hidden = b.value && x.dataset.k !== b.value);
+});
+
+/* viewer, one address per project */
+const v = $('view'), reel = $('reel'); let at = 0;
+function show(i) {
+  at = (i + work.length) % work.length; const w = work[at];
+  reel.innerHTML = w.g.map((n, k) => pic(n, `${w.t}, ${n.endsWith('*') ? 'drawing' : 'view'} ${k + 1} of ${w.g.length}`)).join('');
+  $('vt').textContent = w.t; $('vd').textContent = w.d; $('askp').href = wa(`Hello AVORA, I saw your project "${w.t}" and would like something similar.`);
+  $('vf').innerHTML = w.f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
+  $('next').textContent = work[(at + 1) % work.length].t; $('prev').textContent = work[(at + work.length - 1) % work.length].t;
+  $('turn').hidden = w.g.length < 2;
+  if (!v.open) v.showModal(); v.scrollTop = 0; reel.scrollLeft = 0;
+}
+const go = i => { history.replaceState(null, '', '#' + work[(i + work.length) % work.length].id); show(i); };
+const route = () => { const i = work.findIndex(w => '#' + w.id === location.hash); if (i >= 0) show(i); else if (v.open) v.close(); };
+const slide = n => { const c = innerWidth / 2, mid = e => { const b = e.getBoundingClientRect(); return Math.abs(b.left + b.width / 2 - c); };
+  const im = [...reel.children], now = im.reduce((b, e, k) => mid(e) < mid(im[b]) ? k : b, 0);
+  im[Math.max(0, Math.min(im.length - 1, now + n))].scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };
+$('wall').onclick = e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); };
+all('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); go(work.findIndex(w => w.id === a.dataset.open)); });
+$('next').onclick = () => go(at + 1); $('prev').onclick = () => go(at - 1);
+$('left').onclick = () => slide(-1); $('right').onclick = () => slide(1);
+$('shut').onclick = () => v.close();
+v.addEventListener('close', () => { if (work.some(w => '#' + w.id === location.hash)) history.replaceState(null, '', location.pathname + location.search); });
+v.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); slide(n); } });
+addEventListener('hashchange', route); route();
+
+/* Oasis of Harmony, sketch to finished view */
+const steps = [
+['Sketch','oasis-sketch','','It begins as a mood: a rolling roof on tree-like columns, half hidden in planting.'],
+['Form','oasis-form','','A disc becomes a hand. The fingers reach for the water, the ground opens up, and one roof covers it all.'],
+['Climate','oasis-climate','','Sun, wind and shade are tested early. A central courtyard draws air through, and planting blocks the direct sun.'],
+['Section','oasis-section','','The floor steps down with the land while the roof keeps moving above it.'],
+['Space','oasis-amphitheatre','full','Evening at the open-air stage, with the roof rolling away behind the audience.']];
+$('frame').innerHTML = steps.map(s => `<img src="${src(s[1])}" class="${s[2]}" alt="${s[3]}" loading="lazy">`).join('');
+$('steps').innerHTML = steps.map(s => `<button type="button">${s[0]}</button>`).join('');
+const step = i => { all('#frame img').forEach((e, k) => { e.classList.toggle('now', k === i); e.ariaHidden = k !== i; }); all('#steps button').forEach((e, k) => e.setAttribute('aria-pressed', k === i)); $('stepsay').textContent = steps[i][3]; };
+all('#steps button').forEach((b, i) => b.onclick = () => step(i)); step(2);
+
+/* services, each with its own piece of work */
+const serv = [
+['Architecture design','Concept, plans and elevations, shaped around your site and the sun.','oasis-birdeye'],
+['Interior design','Layout, materials, lighting and furniture, down to the door handles.','burgundy-bedroom'],
+['Landscape design','Shade, planting and water that suit the local climate.','oasis-amphitheatre'],
+['MEP engineering coordination','Electricity, plumbing and air conditioning, coordinated before site work starts.','restaurant-washroom-electric*'],
+['Construction and execution','Building and site supervision that follow the approved drawings.','restaurant-washroom-section*'],
+['BIM and technical modeling','One 3D model that shows clashes before they cost you money.','bench-back'],
+['Consultancy','A second opinion on a plot, a design or a contractor offer.','oasis-climate*']];
+$('pic').innerHTML = serv.map(s => pic(s[2], s[0], 'loading="lazy"')).join('');
+$('rows').innerHTML = serv.map((s, i) => `<div><h3><button type="button" aria-expanded="false">${s[0]}</button></h3><p hidden>${s[1]}</p></div>`).join('');
+const serve = i => { all('#rows>div').forEach((e, k) => { e.querySelector('button').setAttribute('aria-expanded', k === i); e.lastElementChild.hidden = k !== i; }); all('#pic img').forEach((e, k) => { e.classList.toggle('now', k === i); e.ariaHidden = k !== i; }); };
+all('#rows button').forEach((b, i) => b.onclick = () => serve(i)); serve(1);
+
+/* lamp over the drawing */
+const sheet = $('sheet');
+sheet.addEventListener('pointermove', e => { const b = sheet.getBoundingClientRect(); sheet.style.setProperty('--x', e.clientX - b.left + 'px'); sheet.style.setProperty('--y', e.clientY - b.top + 'px'); });
+sheet.addEventListener('pointerdown', e => sheet.dispatchEvent(new PointerEvent('pointermove', e)));
+
+/* lights in the villa */
+const spots = [
+['Architecture design',866,438,'The long roofs shade the glass by day and frame the light at night.',[.35,.35,.5,0,1,0]],
+['Interior design',790,524,'Warm surfaces, soft light and a view from every seat.',[1,.12,.8,0,0,0]],
+['MEP engineering coordination',880,628,'Lighting, power and air are planned before the walls go up.',[.4,.4,.6,0,0,1]],
+['Landscape design',850,742,'Water and planting carry the light out into the garden.',[.5,.5,.35,1,0,0]]];
+$('spots').innerHTML = spots.map(s => `<button class="spot" type="button" aria-pressed="false" aria-label="${s[0]}" style="left:calc(50% + ${s[1] - 720}*var(--u) - var(--off));bottom:calc(${860 - s[2]}*var(--u))"><i></i></button>`).join('');
+let lit = -1;
+all('.spot').forEach((b, i) => b.onclick = () => { lit = lit === i ? -1 : i; const s = spots[lit];
+  all('.spot').forEach((x, k) => x.setAttribute('aria-pressed', k === lit));
+  ['upper','lower','glow','garden','outline','wires'].forEach((n, k) => all(`[data-o=${n}]`).forEach(e => e.style.opacity = (s ? s[4] : [1,1,1,0,0,0])[k]));
+  $('tellt').textContent = s ? s[0] : 'Tap a light, or scroll to step inside'; $('tellp').textContent = s ? s[3] : 'Each light shows a part of the project we take care of.'; });
+
+/* scroll through the living room window: the drawing becomes the room */
+const house = $('house'), stage = house.firstElementChild, villa = stage.querySelector('.villa'), room = $('room'), bar = $('bar');
+const mix = (a, b, t) => a + (b - a) * t, cap = x => Math.max(0, Math.min(1, x));
+function move() {
+  const h = house.getBoundingClientRect(); bar.classList.toggle('on', h.bottom < 70);
+  if (calm) return;
+  const W = stage.clientWidth, H = stage.clientHeight, u = Math.max(W / 1440, H / 860), p = cap(-h.top / (h.height - H)), q = cap(p / .72), t = q * q * (3 - 2 * q);
+  const x0 = W / 2 + 10 * u, x = x0 - (W <= 700 ? 150 * u : 0), y = H - 292 * u, w = 330 * u, k = 132 * u; // window in the drawing
+  const s = Math.pow(Math.max(W / w, H / k) * 1.02, t), R = w * s, B = k * s; // grows evenly until the glass covers the screen
+  const X = mix(x + w / 2, W / 2, t) - R / 2, Y = mix(y + k / 2, H / 2, t) - B / 2;
+  villa.style.transform = `translate(${X - x0 * s}px,${Y - y * s}px) scale(${s})`;
+  villa.style.visibility = t === 1 ? 'hidden' : '';
+  room.style.visibility = p > 0 ? 'visible' : 'hidden'; room.style.opacity = cap(p / .14);
+  room.style.clipPath = `inset(${Y}px ${W - X - R}px ${H - Y - B}px ${X}px)`;
+  room.firstElementChild.style.transform = `scale(${mix(1.25, 1, t)})`;
+  const a = 1 - cap(p / .2);
+  for (const e of [$('hello'), $('spots'), $('tell')]) { e.style.opacity = a; e.style.visibility = a ? '' : 'hidden'; }
+  const z = cap((p - .68) / .16); $('inside').style.opacity = z; $('inside').style.visibility = z ? 'visible' : 'hidden';
+  bar.classList.toggle('lit', p > .06);
+}
+let due = 0; const ask = () => { due ||= requestAnimationFrame(() => { due = 0; move(); }); };
+addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); move();
+
+/* day and night */
+const mode = m => { document.documentElement.dataset.mode = m; $('moon').ariaLabel = m === 'day' ? 'Switch to night' : 'Switch to day'; };
+try { mode(localStorage.getItem('avora-mode') || 'night'); } catch { mode('night'); }
+$('moon').onclick = () => { const m = document.documentElement.dataset.mode === 'day' ? 'night' : 'day'; mode(m); try { localStorage.setItem('avora-mode', m); } catch {} };
+
+/* contact: the two send links always hold the message as typed */
+const kinds = [['Villa','villa'],['Office','office'],['Restaurant or café','restaurant'],['Shop','shop'],['Something else','idea']];
+$('kinds').innerHTML = kinds.map(([a, b]) => `<label><input type="radio" name="kind" id="k-${b}" value="${a}"><span>${a}</span></label>`).join('');
+$('kinds').onchange = e => $('place').textContent = kinds.find(k => k[0] === e.target.value)[1];
+const form = $('form'), sync = () => {
+  const kind = document.querySelector('[name=kind]:checked')?.value, text = `Hello AVORA, I am ${$('who').value.trim()}.\n${kind ? 'Project: ' + kind + '\n' : ''}\n${$('msg').value.trim()}`;
+  $('bywa').href = wa(text); $('bymail').href = `mailto:${CONTACT.email}?subject=${encodeURIComponent('New project' + (kind ? ': ' + kind : ''))}&body=${encodeURIComponent(text)}`; };
+form.addEventListener('input', sync); form.addEventListener('change', sync); sync();
+for (const i of ['bywa', 'bymail']) $(i).addEventListener('click', e => { if (!form.reportValidity()) e.preventDefault(); else $('note').textContent = i === 'bywa' ? 'WhatsApp is opening with your message. Press send there.' : 'Your email app is opening. If nothing happens, write to ' + CONTACT.email + '.'; });
+form.onsubmit = e => { e.preventDefault(); $('bywa').click(); };
+all('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { getSelection().selectAllChildren(b.previousElementSibling.lastElementChild); b.textContent = 'Selected'; } setTimeout(() => b.textContent = 'Copy', 2500); });
+
+/* WhatsApp button follows the visitor between the opening and the contact section */
+let past = false, end = false; const floater = () => $('float').classList.toggle('on', past && !end);
+const houseSeen = new IntersectionObserver(e => { past = !e[0].isIntersecting; floater(); }); houseSeen.observe(house);
+const endSeen = new IntersectionObserver(e => { end = e[0].isIntersecting; floater(); }); endSeen.observe($('contact'));
+}
