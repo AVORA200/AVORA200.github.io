@@ -15,12 +15,16 @@ const work = [
   f:[['Scope','Interior design'],['Spaces','Main bedroom'],['Shown as','Visualisation']], g:['walnut-bedroom'] },
 { id:'games-lounge', t:'Games lounge', k:'Interiors', r:2.6, d:'A structural column in the middle of the plan became the heart of the room: wrapped in oak, ringed with planting and lit from below. Billiards, table tennis, a coffee bar and a sitting area each get their own corner around it.',
   f:[['Scope','Interior design'],['Spaces','Billiards, table tennis, coffee bar, lounge'],['Shown as','Visualisations']], g:['games-lounge','games-planter'] },
-{ id:'oasis-of-harmony', t:'Oasis of Harmony', k:'Architecture', r:1.5, d:'A retreat where musicians can record, rehearse, perform and rest. The plan opens like a hand towards the water, with studios in the fingers and shared space in the palm. Tree-like columns hold up one rolling timber roof, and a central courtyard pulls air through the building.',
+{ id:'oasis-of-harmony', t:'Oasis of Harmony', k:'Architecture Landscape', r:1.5, d:'A retreat where musicians can record, rehearse, perform and rest. The plan opens like a hand towards the water, with studios in the fingers and shared space in the palm. Tree-like columns hold up one rolling timber roof, and a central courtyard pulls air through the building.',
   f:[['Scope','Architecture, landscape'],['Place','Bahariya Oasis, Egypt'],['Design','Omar Ezzat El Shenawy'],['Stage','University concept']], g:['oasis-birdeye','oasis-hall','oasis-amphitheatre','oasis-climate*','oasis-layout*','oasis-plan*','oasis-section*','oasis-elevation*'] },
 { id:'marble-washrooms', t:'Marble washrooms', k:'Interiors', r:.72, d:'White marble with gold veins meets near-black stone in bands that lead you from the door to the basins. Brass frames, vertical lights and a floating counter give a shared washroom the feel of a private one.',
   f:[['Scope','Interior design'],['Spaces','Shared washrooms'],['Shown as','Visualisations']], g:['marble-basins','marble-corner'] },
 { id:'twisting-towers', t:'Twisting towers', k:'Architecture', r:1, d:'Two towers turn as they rise. Each twist opens a planted terrace, so the green climbs the glass from street level to the crown.',
   f:[['Scope','Architecture'],['Use','High-rise towers'],['Shown as','Concept visualisation']], g:['towers'] },
+{ id:'memora', t:'Memora', k:'Architecture', r:1.65, d:'What if a souvenir were a place? Memora turns the stepped shape of the pyramids into a mixed-use landmark beside the Grand Egyptian Museum. Shops, workshops and exhibitions fill the lower floors, homes sit in terraces above them, and a shaded courtyard draws cool air through the middle.',
+  f:[['Scope','Architecture'],['Place','Giza, Egypt'],['Includes','Homes, shops, workshops, exhibition, restaurant, café'],['Design','Omar Ezzat El Shenawy'],['Stage','University concept']], g:['memora-aerial','memora-room','memora-climate*','memora-layout*','memora-section*','memora-elevation*'] },
+{ id:'garden-of-two-orders', t:'Garden of Two Orders', k:'Landscape', r:1.59, d:'A public park near the Citadel and the Sultan Hassan Mosque in Cairo. Visitors move step by step from a modern garden into one shaped by Islamic design: tall arches, a quiet courtyard, water, and trees named in the Qur’an. Every path, tile and plant is drawn, down to details at 1:20.',
+  f:[['Scope','Landscape design'],['Place','Salah El-Din, Cairo'],['Includes','Planting, paving, lighting, water, play and seating areas'],['Team','Omar Ezzat, Omar Dakroury, Mohamed Khaled, Ahmed Sameh, Nour Ahmed'],['Stage','University group project']], g:['garden-plan','garden-planting*','garden-paving*','garden-section*'] },
 { id:'festival-hotel', t:'Festival hotel', k:'Architecture', r:1.75, d:'A performance hall and a hotel share one triangular plot. Guest rooms wrap a garden with a pool, a café and a second event area, and bright vertical fins bring the energy of a festival to the street front.',
   f:[['Scope','Architecture'],['Includes','Hall, guest rooms, pool, gym, kids area'],['Levels','Ground and four floors'],['Stage','Concept drawings']], g:['festival-front','festival-elevation*','festival-plan*','festival-section*'] },
 { id:'restaurant-drawings', t:'Restaurant shop drawings', k:'Technical', r:1.35, d:'The full technical set for a restaurant: floor plans, lighting and ceiling plans, drainage, and close-up sheets for kitchens and washrooms. Everything the site team needs before the first pipe goes in.',
@@ -35,7 +39,7 @@ const pic = (n, alt, x = '') => { const d = n.endsWith('*'); return `<img src="$
 $('wall').innerHTML = work.map((w, i) => `<button type="button" data-i="${i}" data-k="${w.k}" style="--r:${w.r}"><figure class="${w.g[0].endsWith('*') ? 'draw' : ''}">${pic(w.g[0], '', 'loading="lazy"')}</figure><h3>${w.t}</h3><small>${w.f[0][1]}</small></button>`).join('');
 all('#filter button').forEach(b => b.onclick = () => {
   all('#filter button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  all('#wall button').forEach(x => x.hidden = b.value && x.dataset.k !== b.value);
+  all('#wall button').forEach(x => x.hidden = b.value && !x.dataset.k.includes(b.value));
 });
 
 /* viewer, one address per project */
@@ -59,7 +63,7 @@ all('[data-open]').forEach(a => a.onclick = e => { e.preventDefault(); go(work.f
 $('next').onclick = () => go(at + 1); $('prev').onclick = () => go(at - 1);
 $('left').onclick = () => slide(-1); $('right').onclick = () => slide(1);
 $('shut').onclick = () => v.close();
-v.addEventListener('close', () => { if (work.some(w => '#' + w.id === location.hash)) history.replaceState(null, '', location.pathname + location.search); });
+v.addEventListener('close', () => { if (location.hash === '#' + work[at].id) history.replaceState(null, '', location.pathname + location.search); });
 v.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); slide(n); } });
 addEventListener('hashchange', route); route();
 
@@ -79,11 +83,10 @@ all('#steps button').forEach((b, i) => b.onclick = () => step(i)); step(2);
 const serv = [
 ['Architecture design','Concept, plans and elevations, shaped around your site and the sun.','oasis-birdeye'],
 ['Interior design','Layout, materials, lighting and furniture, down to the door handles.','burgundy-bedroom'],
-['Landscape design','Shade, planting and water that suit the local climate.','oasis-amphitheatre'],
 ['MEP engineering coordination','Electricity, plumbing and air conditioning, coordinated before site work starts.','restaurant-washroom-electric*'],
+['Landscape design','Shade, planting and water that suit the local climate.','oasis-amphitheatre'],
 ['Construction and execution','Building and site supervision that follow the approved drawings.','restaurant-washroom-section*'],
-['BIM and technical modeling','One 3D model that shows clashes before they cost you money.','bench-back'],
-['Consultancy','A second opinion on a plot, a design or a contractor offer.','oasis-climate*']];
+['BIM and technical modeling','One 3D model that shows clashes before they cost you money.','bench-back']];
 $('pic').innerHTML = serv.map(s => pic(s[2], s[0], 'loading="lazy"')).join('');
 $('rows').innerHTML = serv.map((s, i) => `<div><h3><button type="button" aria-expanded="false">${s[0]}</button></h3><p hidden>${s[1]}</p></div>`).join('');
 const serve = i => { all('#rows>div').forEach((e, k) => { e.querySelector('button').setAttribute('aria-expanded', k === i); e.lastElementChild.hidden = k !== i; }); all('#pic img').forEach((e, k) => { e.classList.toggle('now', k === i); e.ariaHidden = k !== i; }); };
