@@ -48,11 +48,16 @@ section,footer{padding:var(--pad) var(--gut)}
 .house{height:300vh;position:relative}
 .stage{--off:0px;position:sticky;top:0;height:100vh;height:100svh;min-height:560px;overflow:hidden;--u:max(calc(100vw/1440),calc(max(100svh,560px)/860))}
 .villa,.room{position:absolute;inset:0;width:100%;height:100%}
-.villa{transform-origin:0 0;overflow:visible}
+.villa,.room{transform-origin:0 0}
+/* only as wide as the screen can show: a smaller picture for the phone to move */
+.drawing{position:absolute;top:0;left:calc(-1*var(--off));width:calc(100% + 2*var(--off));height:100%}
+.moving{position:absolute;inset:0;pointer-events:none}
+.stars,.stars svg{position:absolute;inset:0;width:100%;height:100%}
 .villa *{transition:fill .8s,stroke .8s,stop-color .8s,opacity .6s}
-.room{visibility:hidden}
+.room{opacity:0;overflow:hidden;pointer-events:none}
+.pan{position:absolute;inset:0;transform-origin:0 0}
 .room img{width:100%;height:100%;object-fit:cover}
-.room::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(#13121100,#131211d9)}
+.pan::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(#13121100,#131211d9)}
 .hello{position:absolute;top:clamp(92px,17vh,160px);left:var(--gut);right:var(--gut);z-index:2}
 .hello h1{font-size:clamp(44px,6.2vw,92px);max-width:9em}
 .hello p{margin:20px 0 28px;max-width:27em;font-size:19px;color:var(--soft)}
@@ -64,10 +69,15 @@ section,footer{padding:var(--pad) var(--gut)}
 .tell b{display:block;font-weight:500;font-size:21px;color:var(--gold)}
 .inside{position:absolute;z-index:3;left:var(--gut);right:var(--gut);bottom:clamp(28px,6vh,64px);color:#fff;visibility:hidden}
 .inside h2{font-size:clamp(40px,6.2vw,92px)}
+/* Phones move ready-made layers instead of drawing the house again on every frame */
+@media(max-width:900px),(pointer:coarse){.villa,.pan,.room img{will-change:transform}.room{will-change:transform,opacity}.hello,#spots,.tell,.inside{will-change:opacity}}
 .away .villa *{animation-play-state:paused!important}
-.star{animation:tw 5s ease-in-out infinite}.pane{animation:on .7s steps(5,end) backwards}.water{animation:wa 5s ease-in-out infinite}.wire{animation:wi 1.4s linear infinite}
+.stars svg{animation:tw 5s ease-in-out infinite}.stars svg:nth-child(2){animation-delay:-1.7s}.stars svg:nth-child(3){animation-delay:-3.4s}
+.water{position:absolute;left:calc(50% - 160*var(--u));bottom:calc(28*var(--u));width:calc(680*var(--u));height:calc(104*var(--u));animation:wa 5s ease-in-out infinite}
+.dark{position:absolute;left:calc(50% + var(--x)*var(--u));bottom:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));background:var(--wall);box-shadow:0 0 0 1px var(--wall);opacity:0;animation:off .8s linear backwards}
+.wired .wire{animation:wi 1.4s linear infinite}
 .stars{opacity:1}[data-mode=day] .stars{opacity:0}
-@keyframes tw{50%{opacity:.25}}@keyframes on{from{opacity:0}40%{opacity:.7}60%{opacity:.15}}@keyframes wa{50%{transform:translateY(5px)}}@keyframes wi{to{stroke-dashoffset:-18px}}
+@keyframes tw{50%{opacity:.25}}@keyframes off{from{opacity:1}40%{opacity:.3}60%{opacity:.8}}@keyframes wa{50%{transform:translateY(5px)}}@keyframes wi{to{stroke-dashoffset:-18px}}
 
 /* statement */
 .say{background:var(--bone);color:var(--onyx)}
@@ -202,9 +212,9 @@ body{font-size:17px}
 }
 @media(prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}
-.house{height:auto}.stage{position:relative;height:auto;overflow:visible}
-.villa{position:relative;height:max(100svh,560px)}.stage>.room,.inside{visibility:visible}
-.room{position:relative;height:90svh}.spot,.tell{display:none}
+.house{height:auto}.stage{position:relative;height:auto}
+.villa{position:relative;height:max(100svh,560px);transform:translateX(calc(-1*var(--off)))}.inside{visibility:visible}
+.room{position:relative;height:90svh;opacity:1}.spot,.tell{display:none}
 }
 
 /* Short phones: the lowest light would sit on the text */

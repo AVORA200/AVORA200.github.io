@@ -146,30 +146,45 @@ let lit = -1;
 all('.spot').forEach((b, i) => b.onclick = () => { lit = lit === i ? -1 : i; const s = spots[lit];
   all('.spot').forEach((x, k) => x.setAttribute('aria-pressed', k === lit));
   ['upper','lower','glow','garden','outline','wires'].forEach((n, k) => all(`[data-o=${n}]`).forEach(e => e.style.opacity = (s ? s[4] : [1,1,1,0,0,0])[k]));
-  $('tellt').textContent = s ? s[0] : 'Tap a light, or scroll to step inside'; $('tellp').textContent = s ? s[3] : 'Each light shows a part of the project we take care of.'; });
+  $('house').classList.toggle('wired', lit === 2); $('tellt').textContent = s ? s[0] : 'Tap a light, or scroll to step inside'; $('tellp').textContent = s ? s[3] : 'Each light shows a part of the project we take care of.'; });
 
 /* scroll through the living room window: the drawing becomes the room */
 const house = $('house'), stage = house.firstElementChild, villa = stage.querySelector('.villa'), room = $('room'), bar = $('bar');
 const mix = (a, b, t) => a + (b - a) * t, cap = x => Math.max(0, Math.min(1, x));
-function move() {
-  const h = house.getBoundingClientRect(); bar.classList.toggle('on', h.bottom < 70);
-  if (calm) return;
-  const W = stage.clientWidth, H = stage.clientHeight, u = Math.max(W / 1440, H / 860), p = cap(-h.top / (h.height - H)), q = cap(p / .72), t = q * q * (3 - 2 * q);
+const pan = room.firstElementChild, photo = room.querySelector('img'), inside = $('inside'), front = [$('hello'), $('spots'), $('tell')];
+let W, H, far, pos = -1, last = 0, due = 0;
+const measure = () => { W = stage.clientWidth; H = stage.clientHeight; far = house.offsetHeight; };
+function draw(p) {
+  const u = Math.max(W / 1440, H / 860), q = cap(p / .72), t = q * q * (3 - 2 * q);
   const x0 = W / 2 + 10 * u, x = x0 - (W <= 700 ? 150 * u : 0), y = H - 292 * u, w = 330 * u, k = 132 * u; // window in the drawing
   const s = Math.pow(Math.max(W / w, H / k) * 1.02, t), R = w * s, B = k * s; // grows evenly until the glass covers the screen
-  const X = mix(x + w / 2, W / 2, t) - R / 2, Y = mix(y + k / 2, H / 2, t) - B / 2;
+  const X = mix(x + w / 2, W / 2, t) - R / 2, Y = mix(y + k / 2, H / 2, t) - B / 2, a = R / W, b = B / H;
   villa.style.transform = `translate(${X - x0 * s}px,${Y - y * s}px) scale(${s})`;
   villa.style.visibility = t === 1 ? 'hidden' : '';
-  room.style.visibility = p > 0 ? 'visible' : 'hidden'; room.style.opacity = cap(p / .14);
-  room.style.clipPath = `inset(${Y}px ${W - X - R}px ${H - Y - B}px ${X}px)`;
-  room.firstElementChild.style.transform = `scale(${mix(1.25, 1, t)})`;
-  const a = 1 - cap(p / .2);
-  for (const e of [$('hello'), $('spots'), $('tell')]) { e.style.opacity = a; e.style.visibility = a ? '' : 'hidden'; }
-  const z = cap((p - .68) / .16); $('inside').style.opacity = z; $('inside').style.visibility = z ? 'visible' : 'hidden';
+  // the frame shrinks to the window and the photo inside is scaled back, so nothing is cut or painted again
+  room.style.transform = `translate(${X}px,${Y}px) scale(${a},${b})`;
+  pan.style.transform = `scale(${1 / a},${1 / b}) translate(${-X}px,${-Y}px)`;
+  room.style.opacity = cap(p / .14);
+  photo.style.transform = `scale(${mix(1.25, 1, t)})`;
+  const f = 1 - cap(p / .2), z = cap((p - .68) / .16);
+  for (const e of front) { e.style.opacity = f; e.style.visibility = f ? '' : 'hidden'; }
+  inside.style.opacity = z; inside.style.visibility = z ? 'visible' : 'hidden';
   bar.classList.toggle('lit', p > .06);
 }
-let due = 0; const ask = () => { due ||= requestAnimationFrame(() => { due = 0; move(); }); };
-addEventListener('scroll', ask, { passive: true }); addEventListener('resize', ask); move();
+function move(now) {
+  due = 0; bar.classList.toggle('on', scrollY > far - 70);
+  if (calm) return;
+  const to = cap(scrollY / (far - H)), gap = to - pos, dt = Math.min(50, last ? now - last : 16);
+  if (!gap) { last = 0; return; }
+  // glide to the finger instead of jumping; far jumps and the first view are set at once
+  pos = pos < 0 || Math.abs(gap) > .5 || Math.abs(gap) < .0005 ? to : pos + gap * (1 - Math.exp(-dt / 55));
+  draw(pos); last = now;
+  if (pos !== to) ask(); else last = 0;
+}
+const ask = () => { due ||= requestAnimationFrame(move); };
+addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { measure(); if (!calm && pos >= 0) draw(pos); ask(); });
+measure(); move(0);
+photo.decode?.().catch(() => {}); // ready before the first scroll
 
 /* day and night */
 const mode = m => { document.documentElement.dataset.mode = m; $('moon').ariaLabel = m === 'day' ? 'Switch to night' : 'Switch to day'; };
