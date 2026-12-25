@@ -62,7 +62,8 @@ section,footer{padding:var(--pad) var(--gut)}
 .hello h1{font-size:clamp(44px,6.2vw,92px);max-width:9em}
 .hello p{margin:20px 0 28px;max-width:27em;font-size:19px;color:var(--soft)}
 .hello .split{justify-content:flex-start;align-items:center;gap:12px 28px}
-.spot{position:absolute;z-index:2;width:48px;height:48px;margin:0 0 -24px -24px;display:grid;place-items:center;border-radius:50%}
+#spots{position:absolute;inset:0;z-index:3;pointer-events:none}
+.spot{pointer-events:auto;position:absolute;z-index:2;width:48px;height:48px;margin:0 0 -24px -24px;display:grid;place-items:center;border-radius:50%}
 .spot i{width:14px;height:14px;border-radius:50%;background:#fbf6ed;border:3px solid #151412;box-shadow:0 0 0 2px #fbf6ed,0 0 22px 6px #f2e3c6e6;transition:width .25s,height .25s}
 .spot[aria-pressed=true] i{width:26px;height:26px}
 .tell{position:absolute;z-index:2;inset-inline-start:var(--gut);bottom:26px;width:min(420px,100% - 36px);color:var(--soft);line-height:1.4}
@@ -217,6 +218,7 @@ body{font-size:17px}
 .room{position:relative;height:90svh;opacity:1}.spot,.tell{display:none}
 }
 
-/* Short phones: the lowest light would sit on the text */
-@media(max-width:700px) and (max-height:860px){.spot:nth-of-type(4){display:none}}
-@media(max-width:700px) and (max-height:660px){.spot:nth-of-type(1){display:none}}
+/* Phones: all four lights stay, the lowest and highest move just clear of the text */
+@media(max-width:700px){.spot:nth-of-type(4){bottom:max(118*var(--u),122px)!important}}
+@media(max-width:700px) and (max-height:660px){.spot:nth-of-type(1){bottom:calc(392*var(--u))!important}}
+@media(max-width:700px) and (max-height:600px){.spot:nth-of-type(-n+2){display:none}}
