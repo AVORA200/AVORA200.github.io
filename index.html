@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" data-mode="night"><head><meta charset="utf-8">
 <title>AVORA architecture studio</title>
-<meta name="claude:search" content="Website of AVORA, an architecture, interior design and engineering studio in Egypt. Visitors scroll through the window of a villa drawn at night into a finished room, browse twelve projects with renders and drawings, follow one project from sketch to space, see the services and contact the studio by WhatsApp, phone or email. Onyx, bone and champagne portfolio site with a day and night switch.">
+<meta name="claude:search" content="Website of AVORA, an architecture, interior design and engineering studio in Egypt. Visitors scroll through the window of a villa drawn at night into a finished room, browse twelve projects with renders and every drawing sheet, zoomable, follow one project from sketch to space, see the services and contact the studio by WhatsApp, phone or email. Onyx, bone and champagne portfolio site with a day and night switch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="AVORA is an architecture, interior design and engineering studio in Egypt, working across Egypt, the GCC and internationally.">
 <link rel="canonical" href="https://avora200.github.io/"><meta property="og:url" content="https://avora200.github.io/">
@@ -95,8 +95,13 @@
 
 <dialog id="view" aria-labelledby="vt"><div class="top"><button id="shut" type="button">Close</button><span id="turn"><button id="left" type="button">Previous image</button><button id="right" type="button">Next image</button></span></div>
 <div id="reel" tabindex="0" aria-label="Project images"></div>
-<div class="info"><div><h2 id="vt"></h2><p id="vd"></p><a class="btn" id="askp" target="_blank" rel="noopener" style="margin-top:22px">Ask about this project</a></div><dl id="vf"></dl><nav aria-label="Other projects"><button id="prev" type="button"></button><button id="next" type="button"></button></nav></div></dialog>
+<div class="info"><div><h2 id="vt"></h2><p id="vd"></p><a class="btn" id="askp" target="_blank" rel="noopener" style="margin-top:22px">Ask about this project</a><button id="toall" type="button"></button></div><dl id="vf"></dl></div>
+<section id="book" aria-labelledby="bookt"><h3 id="bookt">Full project</h3><p id="bookn"></p><div id="bookg"></div></section>
+<div class="info"><nav aria-label="Other projects"><button id="prev" type="button"></button><button id="next" type="button"></button></nav></div></dialog>
 
+<dialog id="zoom" aria-labelledby="zt"><div class="top"><button id="zshut" type="button">Back</button><span><button id="zin" type="button" aria-pressed="false">Zoom in</button><button id="zleft" type="button">Previous</button><button id="zright" type="button">Next</button></span></div><div id="zbox" tabindex="0" aria-label="Sheet, scroll to move around"><img id="zimg" alt=""></div><p id="zt" aria-live="polite"></p></dialog>
+
+<script src="sheets.js"></script>
 <script src="site.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body></html>

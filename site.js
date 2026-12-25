@@ -44,17 +44,44 @@ all('#filter button').forEach(b => b.onclick = () => {
 
 /* viewer, one address per project */
 const v = $('view'), reel = $('reel'); let at = 0;
+/* every sheet of the project, in groups; a sheet opens large and zooms */
+const zoom = $('zoom'), box = $('zbox'), big = $('zimg'); let sheets = [], leaf = 0;
+function book(w) {
+  const groups = SHEETS[w.id] || []; sheets = groups.flatMap(g => g[1]); let k = 0;
+  $('book').hidden = $('toall').hidden = !sheets.length; $('toall').textContent = `See all ${sheets.length} sheets`; $('bookn').textContent = `${sheets.length} sheets. Open one to read it up close.`;
+  $('bookg').innerHTML = groups.map(([g, list]) => `<h4>${g}</h4><div class="leaves">${list.map(([t, f]) => `<button type="button" data-k="${k++}"><img src="assets/sheets/${f}-s.webp" alt="" loading="lazy"><span>${t}</span></button>`).join('')}</div>`).join('');
+}
+const near = on => { // fit the sheet to the screen, or show it large and scroll around it
+  const [, , w, h] = sheets[leaf], fit = Math.min(box.clientWidth / w, box.clientHeight / h, 1);
+  big.style.width = Math.round(on ? Math.max(w * fit * 2.2, Math.min(w, 1700)) : w * fit) + 'px';
+  zoom.classList.toggle('near', on); $('zin').setAttribute('aria-pressed', on); $('zin').textContent = on ? 'Zoom out' : 'Zoom in';
+};
+function turnTo(k) {
+  leaf = (k + sheets.length) % sheets.length; const [t, f, w, h] = sheets[leaf];
+  if (!zoom.open) zoom.showModal();
+  big.removeAttribute('src'); big.width = w; big.height = h; big.style.backgroundImage = `url(assets/sheets/${f}-s.webp)`; big.src = `assets/sheets/${f}.webp`; big.alt = `${work[at].t}: ${t}`;
+  $('zt').textContent = `${t} (${leaf + 1} of ${sheets.length})`; near(false); box.scrollTo(0, 0);
+}
+$('toall').onclick = () => $('book').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+$('bookg').onclick = e => { const b = e.target.closest('button'); if (b) turnTo(+b.dataset.k); };
+big.onclick = e => { const on = !zoom.classList.contains('near'), r = big.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  near(on); if (on) box.scrollTo(big.offsetWidth * x - box.clientWidth / 2, big.offsetHeight * y - box.clientHeight / 2); };
+$('zin').onclick = () => { const on = !zoom.classList.contains('near'); near(on); if (on) box.scrollTo((big.offsetWidth - box.clientWidth) / 2, 0); };
+$('zleft').onclick = () => turnTo(leaf - 1); $('zright').onclick = () => turnTo(leaf + 1); $('zshut').onclick = () => zoom.close();
+zoom.addEventListener('keydown', e => { const n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n && !zoom.classList.contains('near')) { e.preventDefault(); turnTo(leaf + n); } });
+addEventListener('resize', () => { if (zoom.open) near(zoom.classList.contains('near')); });
+
 function show(i) {
   at = (i + work.length) % work.length; const w = work[at];
   reel.innerHTML = w.g.map((n, k) => pic(n, `${w.t}, ${n.endsWith('*') ? 'drawing' : 'view'} ${k + 1} of ${w.g.length}`)).join('');
   $('vt').textContent = w.t; $('vd').textContent = w.d; $('askp').href = wa(`Hello AVORA, I saw your project "${w.t}" and would like something similar.`);
   $('vf').innerHTML = w.f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('next').textContent = work[(at + 1) % work.length].t; $('prev').textContent = work[(at + work.length - 1) % work.length].t;
-  $('turn').hidden = w.g.length < 2;
+  $('turn').hidden = w.g.length < 2; book(w);
   if (!v.open) v.showModal(); v.scrollTop = 0; reel.scrollLeft = 0;
 }
 const go = i => { history.replaceState(null, '', '#' + work[(i + work.length) % work.length].id); show(i); };
-const route = () => { const i = work.findIndex(w => '#' + w.id === location.hash); if (i >= 0) show(i); else if (v.open) v.close(); };
+const route = () => { const i = work.findIndex(w => '#' + w.id === location.hash); if (i >= 0) show(i); else if (v.open) { zoom.close(); v.close(); } };
 const slide = n => { const c = innerWidth / 2, mid = e => { const b = e.getBoundingClientRect(); return Math.abs(b.left + b.width / 2 - c); };
   const im = [...reel.children], now = im.reduce((b, e, k) => mid(e) < mid(im[b]) ? k : b, 0);
   im[Math.max(0, Math.min(im.length - 1, now + n))].scrollIntoView({ inline: 'center', block: 'nearest', behavior: calm ? 'auto' : 'smooth' }); };

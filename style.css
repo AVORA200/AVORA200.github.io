@@ -167,6 +167,16 @@ dialog::backdrop{background:#131211}
 .info p{margin-top:14px;color:#ded6ca;max-width:38em}
 .info dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-content:start}
 .info dt{color:#d8c19a}.info dd{margin:0}
+#book{padding:28px var(--gut) 20px;scroll-margin-top:50px}#toall{margin:22px 0 0 22px;min-height:46px;text-decoration:underline;text-underline-offset:6px}
+#book h3{font-size:clamp(28px,3vw,42px);font-weight:300}#bookn{margin-top:6px;color:#ded6ca}
+#book h4{margin:34px 0 14px;font-size:20px;font-weight:400;color:#d8c19a}
+.leaves{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 16px;align-items:start}
+.leaves button{text-align:start;display:block}.leaves img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#fff;padding:8px}
+.leaves span{display:block;margin-top:10px;font-size:17px;line-height:1.4}.leaves button:hover span{text-decoration:underline;text-underline-offset:5px}
+#zoom{overflow:hidden}#zoom[open]{display:grid;grid-template-rows:58px minmax(0,1fr) auto}
+#zbox{grid-row:2;overflow:auto;display:flex;overscroll-behavior:contain}
+#zimg{margin:auto;flex:none;height:auto;max-width:none;background:#fff center/100% 100% no-repeat;cursor:zoom-in}.near #zimg{cursor:zoom-out}
+#zt{grid-row:3;margin:0;padding:10px var(--gut) 14px;text-align:center;color:#ded6ca}
 .info nav{grid-column:1/-1;display:flex;justify-content:space-between;gap:16px;border-top:1px solid #4a4239;padding-top:8px}
 
 @media(max-width:820px){
@@ -186,6 +196,7 @@ body{font-size:17px}
 .bar div{gap:11px;font-size:15px}.bar .logo svg{width:80px}#moon{width:44px;margin:0 -10px 0 -4px}
 .hello{top:84px}.hello p{margin:14px 0 20px;font-size:18px}
 #wall button{flex:1 1 100%}#wall figure{height:auto;max-height:120vw}#wall img{height:auto;max-height:120vw}
+.leaves{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}.leaves span{font-size:16px}
 #sheet img{aspect-ratio:1/1.05}#reel{height:46dvh}
 }
 @media(prefers-reduced-motion:reduce){
