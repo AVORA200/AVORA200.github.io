@@ -74,10 +74,9 @@ section,footer{padding:var(--pad) var(--gut)}
 .away .villa *{animation-play-state:paused!important}
 .stars svg{animation:tw 5s ease-in-out infinite}.stars svg:nth-child(2){animation-delay:-1.7s}.stars svg:nth-child(3){animation-delay:-3.4s}
 .water{position:absolute;left:calc(50% - 160*var(--u));bottom:calc(28*var(--u));width:calc(680*var(--u));height:calc(104*var(--u));animation:wa 5s ease-in-out infinite}
-.dark{position:absolute;left:calc(50% + var(--x)*var(--u));bottom:calc(var(--y)*var(--u));width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));background:var(--wall);box-shadow:0 0 0 1px var(--wall);opacity:0;animation:off .8s linear backwards}
 .wired .wire{animation:wi 1.4s linear infinite}
 .stars{opacity:1}[data-mode=day] .stars{opacity:0}
-@keyframes tw{50%{opacity:.25}}@keyframes off{from{opacity:1}40%{opacity:.3}60%{opacity:.8}}@keyframes wa{50%{transform:translateY(5px)}}@keyframes wi{to{stroke-dashoffset:-18px}}
+@keyframes tw{50%{opacity:.25}}@keyframes wa{50%{transform:translateY(5px)}}@keyframes wi{to{stroke-dashoffset:-18px}}
 
 /* statement */
 .say{background:var(--bone);color:var(--onyx)}
