@@ -64,6 +64,7 @@ section,footer{padding:var(--pad) var(--gut)}
 .tell b{display:block;font-weight:500;font-size:21px;color:var(--gold)}
 .inside{position:absolute;z-index:3;left:var(--gut);right:var(--gut);bottom:clamp(28px,6vh,64px);color:#fff;visibility:hidden}
 .inside h2{font-size:clamp(40px,6.2vw,92px)}
+.away .villa *{animation-play-state:paused!important}
 .star{animation:tw 5s ease-in-out infinite}.pane{animation:on .7s steps(5,end) backwards}.water{animation:wa 5s ease-in-out infinite}.wire{animation:wi 1.4s linear infinite}
 .stars{opacity:1}[data-mode=day] .stars{opacity:0}
 @keyframes tw{50%{opacity:.25}}@keyframes on{from{opacity:0}40%{opacity:.7}60%{opacity:.15}}@keyframes wa{50%{transform:translateY(5px)}}@keyframes wi{to{stroke-dashoffset:-18px}}

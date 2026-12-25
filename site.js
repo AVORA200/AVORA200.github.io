@@ -5,7 +5,13 @@ const wa = t => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(t)}
 
 const $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)];
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const src = n => 'assets/' + n + '.jpg';
+/* fetch a picture only when it is about to be seen */
+const soon = (root, rootMargin) => { const io = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const t = e.target; io.unobserve(t); if (t.dataset.set) t.srcset = t.dataset.set; t.src = t.dataset.src; }), { root, rootMargin }); return io; };
+const held = html => html.replace(' srcset=', ' data-set=').replace(' src=', ' data-src=');
+
+/* one picture, in the size the screen needs */
+const image = (n, sizes, alt, x = '') => { const d = n.endsWith('*'), f = n.replace('*', ''), [w, h] = IMG[f], p = 'assets/img/' + f;
+  return `<img ${w > 1150 ? `srcset="${p}-m.webp 900w, ${p}.webp ${w}w" sizes="${sizes}"` : ''} src="${p}.webp" width="${w}" height="${h}" alt="${alt}" class="${d ? 'draw' : ''}" ${x}>`; };
 
 /* Projects. First image is the cover; r is the cover's width divided by its height; '*' marks a drawing on white. */
 const work = [
@@ -34,9 +40,8 @@ const work = [
 { id:'shaded-bench', t:'Shaded bench', k:'Technical', r:1.4, d:'Seat, column and canopy made from one repeated plywood rib. The open ring lets people face each other in the shade, and every part can be cut on a CNC router and assembled on site.',
   f:[['Scope','Parametric design, fabrication'],['Made of','225 ribs, 18 mm thick'],['AVORA designer','Omar Ezzat El Shenawy'],['Stage','Concept design']], g:['bench-front','bench-back','bench-top','bench-parts*'] }
 ];
-const pic = (n, alt, x = '') => { const d = n.endsWith('*'); return `<img src="${src(n.replace('*',''))}" alt="${alt}" class="${d ? 'draw' : ''}" ${x}>`; };
 
-$('wall').innerHTML = work.map((w, i) => `<button type="button" data-i="${i}" data-k="${w.k}" style="--r:${w.r}"><figure class="${w.g[0].endsWith('*') ? 'draw' : ''}">${pic(w.g[0], '', 'loading="lazy"')}</figure><h3>${w.t}</h3><small>${w.f[0][1]}</small></button>`).join('');
+$('wall').innerHTML = work.map((w, i) => `<button type="button" data-i="${i}" data-k="${w.k}" style="--r:${w.r}"><figure class="${w.g[0].endsWith('*') ? 'draw' : ''}">${image(w.g[0], `(max-width:700px) 75vw, ${Math.min(95, Math.round(w.r * 36))}vw`, '', 'loading="lazy"')}</figure><h3>${w.t}</h3><small>${w.f[0][1]}</small></button>`).join('');
 all('#filter button').forEach(b => b.onclick = () => {
   all('#filter button').forEach(x => x.setAttribute('aria-pressed', x === b));
   all('#wall button').forEach(x => x.hidden = b.value && !x.dataset.k.includes(b.value));
@@ -44,12 +49,13 @@ all('#filter button').forEach(b => b.onclick = () => {
 
 /* viewer, one address per project */
 const v = $('view'), reel = $('reel'); let at = 0;
+const nextPics = soon(reel, '0px 70%'), nextLeaves = soon(v, '250px 0px');
 /* every sheet of the project, in groups; a sheet opens large and zooms */
 const zoom = $('zoom'), box = $('zbox'), big = $('zimg'); let sheets = [], leaf = 0;
 function book(w) {
   const groups = SHEETS[w.id] || []; sheets = groups.flatMap(g => g[1]); let k = 0;
   $('book').hidden = $('toall').hidden = !sheets.length; $('toall').textContent = `See all ${sheets.length} sheets`; $('bookn').textContent = `${sheets.length} sheets. Open one to read it up close.`;
-  $('bookg').innerHTML = groups.map(([g, list]) => `<h4>${g}</h4><div class="leaves">${list.map(([t, f]) => `<button type="button" data-k="${k++}"><img src="assets/sheets/${f}-s.webp" alt="" loading="lazy"><span>${t}</span></button>`).join('')}</div>`).join('');
+  $('bookg').innerHTML = groups.map(([g, list]) => `<h4>${g}</h4><div class="leaves">${list.map(([t, f]) => `<button type="button" data-k="${k++}"><img data-src="assets/sheets/${f}-s.webp" alt=""><span>${t}</span></button>`).join('')}</div>`).join('');
 }
 const near = on => { // fit the sheet to the screen, or show it large and scroll around it
   const [, , w, h] = sheets[leaf], fit = Math.min(box.clientWidth / w, box.clientHeight / h, 1);
@@ -61,6 +67,7 @@ function turnTo(k) {
   if (!zoom.open) zoom.showModal();
   big.removeAttribute('src'); big.width = w; big.height = h; big.style.backgroundImage = `url(assets/sheets/${f}-s.webp)`; big.src = `assets/sheets/${f}.webp`; big.alt = `${work[at].t}: ${t}`;
   $('zt').textContent = `${t} (${leaf + 1} of ${sheets.length})`; near(false); box.scrollTo(0, 0);
+  big.onload = () => { const n = sheets[leaf + 1]; if (n) new Image().src = `assets/sheets/${n[1]}.webp`; }; // the next one is ready before it is asked for
 }
 $('toall').onclick = () => $('book').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
 $('bookg').onclick = e => { const b = e.target.closest('button'); if (b) turnTo(+b.dataset.k); };
@@ -73,12 +80,16 @@ addEventListener('resize', () => { if (zoom.open) near(zoom.classList.contains('
 
 function show(i) {
   at = (i + work.length) % work.length; const w = work[at];
-  reel.innerHTML = w.g.map((n, k) => pic(n, `${w.t}, ${n.endsWith('*') ? 'drawing' : 'view'} ${k + 1} of ${w.g.length}`)).join('');
+  reel.innerHTML = w.g.map((n, k) => { const [a, b] = IMG[n.replace('*', '')], r = (a / b).toFixed(2);
+    return image(n, `(max-width:700px) min(75vw, calc(36vh * ${r})), min(95vw, calc(72vh * ${r}))`, `${w.t}, ${n.endsWith('*') ? 'drawing' : 'view'} ${k + 1} of ${w.g.length}`, k ? '' : 'fetchpriority="high"'); }).map((h, k) => k ? held(h) : h).join('');
+  const cover = $('wall').children[at].querySelector('img').currentSrc, first = reel.firstElementChild; // already loaded on the page, so it shows at once
+  if (cover) { first.style.background = `#fff url("${cover}") center/contain no-repeat content-box`; first.onload = () => first.style.background = ''; }
   $('vt').textContent = w.t; $('vd').textContent = w.d; $('askp').href = wa(`Hello AVORA, I saw your project "${w.t}" and would like something similar.`);
   $('vf').innerHTML = w.f.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('');
   $('next').textContent = work[(at + 1) % work.length].t; $('prev').textContent = work[(at + work.length - 1) % work.length].t;
   $('turn').hidden = w.g.length < 2; book(w);
   if (!v.open) v.showModal(); v.scrollTop = 0; reel.scrollLeft = 0;
+  nextPics.disconnect(); nextLeaves.disconnect(); all('#reel [data-src]').forEach(e => nextPics.observe(e)); all('#bookg img').forEach(e => nextLeaves.observe(e));
 }
 const go = i => { history.replaceState(null, '', '#' + work[(i + work.length) % work.length].id); show(i); };
 const route = () => { const i = work.findIndex(w => '#' + w.id === location.hash); if (i >= 0) show(i); else if (v.open) { zoom.close(); v.close(); } };
@@ -101,7 +112,7 @@ const steps = [
 ['Climate','oasis-climate','','Sun, wind and shade are tested early. A central courtyard draws air through, and planting blocks the direct sun.'],
 ['Section','oasis-section','','The floor steps down with the land while the roof keeps moving above it.'],
 ['Space','oasis-amphitheatre','full','Evening at the open-air stage, with the roof rolling away behind the audience.']];
-$('frame').innerHTML = steps.map(s => `<img src="${src(s[1])}" class="${s[2]}" alt="${s[3]}" loading="lazy">`).join('');
+$('frame').innerHTML = steps.map(s => image(s[1], '(max-width:700px) 75vw, 100vw', s[3], 'loading="lazy"').replace('class=""', `class="${s[2]}"`)).join('');
 $('steps').innerHTML = steps.map(s => `<button type="button">${s[0]}</button>`).join('');
 const step = i => { all('#frame img').forEach((e, k) => { e.classList.toggle('now', k === i); e.ariaHidden = k !== i; }); all('#steps button').forEach((e, k) => e.setAttribute('aria-pressed', k === i)); $('stepsay').textContent = steps[i][3]; };
 all('#steps button').forEach((b, i) => b.onclick = () => step(i)); step(2);
@@ -114,7 +125,7 @@ const serv = [
 ['Landscape design','Shade, planting and water that suit the local climate.','oasis-amphitheatre'],
 ['Construction and execution','Building and site supervision that follow the approved drawings.','restaurant-washroom-section*'],
 ['BIM and technical modeling','One 3D model that shows clashes before they cost you money.','bench-back']];
-$('pic').innerHTML = serv.map(s => pic(s[2], s[0], 'loading="lazy"')).join('');
+$('pic').innerHTML = serv.map(s => image(s[2], '(max-width:820px) 75vw, 45vw', s[0], 'loading="lazy"')).join('');
 $('rows').innerHTML = serv.map((s, i) => `<div><h3><button type="button" aria-expanded="false">${s[0]}</button></h3><p hidden>${s[1]}</p></div>`).join('');
 const serve = i => { all('#rows>div').forEach((e, k) => { e.querySelector('button').setAttribute('aria-expanded', k === i); e.lastElementChild.hidden = k !== i; }); all('#pic img').forEach((e, k) => { e.classList.toggle('now', k === i); e.ariaHidden = k !== i; }); };
 all('#rows button').forEach((b, i) => b.onclick = () => serve(i)); serve(1);
@@ -179,6 +190,6 @@ all('[data-copy]').forEach(b => b.onclick = async () => { try { await navigator.
 
 /* WhatsApp button follows the visitor between the opening and the contact section */
 let past = false, end = false; const floater = () => $('float').classList.toggle('on', past && !end);
-const houseSeen = new IntersectionObserver(e => { past = !e[0].isIntersecting; floater(); }); houseSeen.observe(house);
+const houseSeen = new IntersectionObserver(e => { past = !e[0].isIntersecting; house.classList.toggle('away', past); floater(); }); houseSeen.observe(house);
 const endSeen = new IntersectionObserver(e => { end = e[0].isIntersecting; floater(); }); endSeen.observe($('contact'));
 }
