@@ -1,6 +1,6 @@
 {
 /* Contact details used by the form and project pages. The same details are also written in index.html. */
-const CONTACT = { email: 'avoradesigning@gmail.com', whatsapp: '201011592035' };
+const CONTACT = { email: 'avoradesigning@gmail.com', whatsapp: '201062097756' };
 const wa = t => `https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(t)}`;
 
 const $ = i => document.getElementById(i), all = q => [...document.querySelectorAll(q)];
